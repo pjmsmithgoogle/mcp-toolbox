@@ -134,6 +134,25 @@ func NewMockToolWithUI(name, desc, source string, params []parameters.Parameter,
 	return mt
 }
 
+// NewMockToolWithEntrypoints creates a new mock tool with UI metadata and entrypoints for testing.
+func NewMockToolWithEntrypoints(name, desc, source string, uiResource string, entrypoints []tools.ToolEntrypoint) MockTool {
+	mockConfig := MockToolConfig{
+		ConfigBase: tools.ConfigBase{
+			Name:        name,
+			Description: desc,
+			UI: &tools.ToolUIMetadata{
+				Resource:    uiResource,
+				Entrypoints: entrypoints,
+			},
+		},
+		Source: source,
+		Type:   "mock-tool",
+	}
+	ctx := context.Background()
+	t, _ := mockConfig.Initialize(ctx)
+	return t.(MockTool)
+}
+
 // NewMockTool creates a new mock prompt for testing.
 func NewMockTool(name, desc, source string, params []parameters.Parameter, unauthorized, reqClientAutho bool) MockTool {
 	mockConfig := MockToolConfig{

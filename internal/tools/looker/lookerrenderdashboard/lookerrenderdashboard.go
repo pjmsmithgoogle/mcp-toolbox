@@ -88,7 +88,10 @@ func (cfg Config) Initialize(context.Context) (tools.Tool, error) {
 		return nil, fmt.Errorf("description is required for tool %q", cfg.Name)
 	}
 
-	lookercommon.EnsureDefaultToolUIMetadata(&cfg.UI, defaultResourceName)
+	lookercommon.EnsureDefaultToolUIMetadata(&cfg.UI, defaultResourceName, tools.ToolEntrypoint{
+		Type:  "aux_pane",
+		Title: "Looker Dashboard",
+	})
 
 	allParameters := getDashboardParameters()
 

@@ -197,10 +197,17 @@ const (
 	VisibilityApp   ToolVisibility = "app"
 )
 
+// ToolEntrypoint defines an entrypoint surface for an MCP App (e.g. aux_pane).
+type ToolEntrypoint struct {
+	Type  string `yaml:"type" json:"type"`
+	Title string `yaml:"title,omitempty" json:"title,omitempty"`
+}
+
 // ToolUIMetadata defines the UI-specific metadata for a tool with UI Resource.
 type ToolUIMetadata struct {
-	Resource   string           `yaml:"resource" validate:"required"`
-	Visibility []ToolVisibility `yaml:"visibility,omitempty" validate:"omitempty,dive,oneof=model app"`
+	Resource    string           `yaml:"resource" validate:"required"`
+	Visibility  []ToolVisibility `yaml:"visibility,omitempty" validate:"omitempty,dive,oneof=model app"`
+	Entrypoints []ToolEntrypoint `yaml:"entrypoints,omitempty" json:"entrypoints,omitempty"`
 }
 
 // ConfigBase owns the YAML fields that every tool's Config shares and that

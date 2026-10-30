@@ -26,6 +26,8 @@ import (
 const (
 	// UIExtensionURI is the extension URI for MCP Apps UI support.
 	UIExtensionURI = "io.modelcontextprotocol/ui"
+	// AntigravityUIExtensionURI is the extension URI for Antigravity UI entrypoints support.
+	AntigravityUIExtensionURI = "com.google.antigravity/ui"
 	// UIMimeType is the required MIME type for MCP Apps UI resources.
 	UIMimeType = "text/html;profile=mcp-app"
 )
@@ -55,6 +57,9 @@ func ValidateUISupport(cap McpUiClientCapabilities) bool {
 func CheckUISupport(extensions map[string]any) bool {
 	if len(extensions) == 0 {
 		return false
+	}
+	if extVal, ok := extensions[AntigravityUIExtensionURI]; ok && extVal != nil {
+		return true
 	}
 	extVal, ok := extensions[UIExtensionURI]
 	if !ok || extVal == nil {
@@ -103,6 +108,9 @@ func checkMetaMapForUI(meta map[string]any) bool {
 			return true
 		}
 	}
+	if extVal, ok := meta[AntigravityUIExtensionURI]; ok && extVal != nil {
+		return true
+	}
 	return false
 }
 
@@ -110,15 +118,17 @@ func checkCapsMapForUI(caps map[string]any) bool {
 	if caps == nil {
 		return false
 	}
-	if exts, ok := caps["extensions"].(map[string]any); ok && CheckUISupport(exts) {
-		return true
+	if exts, ok := caps["extensions"].(map[string]any); ok {
+		if CheckUISupport(exts) || exts[AntigravityUIExtensionURI] != nil {
+			return true
+		}
 	}
 	return false
 }
 
 // CheckUISupportFromRequest checks whether the raw JSON-RPC request body indicates support for MCP Apps UI.
 func CheckUISupportFromRequest(body []byte) bool {
-	if len(body) == 0 || !bytes.Contains(body, []byte(UIExtensionURI)) {
+	if len(body) == 0 || (!bytes.Contains(body, []byte(UIExtensionURI)) && !bytes.Contains(body, []byte(AntigravityUIExtensionURI))) {
 		return false
 	}
 	var raw struct {
@@ -166,4 +176,32 @@ func ResolveToolUIMetadata(pMgr *primitives.PrimitiveManager, tool tools.Tool) m
 		uiMeta["visibility"] = vis
 	}
 	return uiMeta
+}
+
+// ResolveAntigravityUIMetadata resolves a tool's entrypoints and returns the Antigravity UI metadata map.
+func ResolveAntigravityUIMetadata(tool tools.Tool) map[string]any {
+	uiMetaOrig := tool.GetToolUIMetadata()
+	if uiMetaOrig == nil || len(uiMetaOrig.Entrypoints) == 0 {
+		return nil
+	}
+
+	entrypoints := make([]map[string]any, 0, len(uiMetaOrig.Entrypoints))
+	for _, ep := range uiMetaOrig.Entrypoints {
+		if ep.Type == "" {
+			continue
+		}
+		entry := map[string]any{
+			"type": ep.Type,
+		}
+		if ep.Title != "" {
+			entry["title"] = ep.Title
+		}
+		entrypoints = append(entrypoints, entry)
+	}
+	if len(entrypoints) == 0 {
+		return nil
+	}
+	return map[string]any{
+		"entrypoints": entrypoints,
+	}
 }

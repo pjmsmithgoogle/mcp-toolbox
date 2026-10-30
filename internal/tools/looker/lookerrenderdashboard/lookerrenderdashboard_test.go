@@ -159,6 +159,15 @@ func TestInitializeAndResourceProvider(t *testing.T) {
 	if toolInstance.GetToolUIMetadata().Resource != "looker_render_dashboard_ui" {
 		t.Errorf("expected default resource name looker_render_dashboard_ui, got %s", toolInstance.GetToolUIMetadata().Resource)
 	}
+	if len(toolInstance.GetToolUIMetadata().Entrypoints) != 1 {
+		t.Fatalf("expected 1 entrypoint, got %d", len(toolInstance.GetToolUIMetadata().Entrypoints))
+	}
+	if toolInstance.GetToolUIMetadata().Entrypoints[0].Type != "aux_pane" {
+		t.Errorf("expected entrypoint type aux_pane, got %s", toolInstance.GetToolUIMetadata().Entrypoints[0].Type)
+	}
+	if toolInstance.GetToolUIMetadata().Entrypoints[0].Title != "Looker Dashboard" {
+		t.Errorf("expected entrypoint title Looker Dashboard, got %s", toolInstance.GetToolUIMetadata().Entrypoints[0].Title)
+	}
 
 	rp, ok := toolInstance.(resources.ResourceProvider)
 	if !ok {

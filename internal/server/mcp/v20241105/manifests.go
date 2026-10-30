@@ -27,7 +27,7 @@ import (
 )
 
 // generateToolManifest generates Tool for list tools result
-func generateToolManifest(name, desc string, authInvoke []string, params parameters.Parameters, annotations *tools.ToolAnnotations, urlParams map[string]string, uiMeta map[string]any) Tool {
+func generateToolManifest(name, desc string, authInvoke []string, params parameters.Parameters, annotations *tools.ToolAnnotations, urlParams map[string]string, uiMeta map[string]any, antigravityUIMeta ...map[string]any) Tool {
 	inputSchema, authParams := generateParamManifest(params, urlParams)
 
 	var toolAnnotations *ToolAnnotations
@@ -54,6 +54,9 @@ func generateToolManifest(name, desc string, authInvoke []string, params paramet
 	}
 	if uiMeta != nil {
 		metadata["ui"] = uiMeta
+	}
+	if len(antigravityUIMeta) > 0 && antigravityUIMeta[0] != nil {
+		metadata["com.google.antigravity/ui"] = antigravityUIMeta[0]
 	}
 	if len(metadata) > 0 {
 		mcpManifest.Metadata = metadata
@@ -127,10 +130,12 @@ func GenerateListToolsResult(pMgr *primitives.PrimitiveManager, g group.Group, u
 			return ListToolsResult{}, fmt.Errorf("error getting parameters for tool %q: %w", toolName, err)
 		}
 		var uiMeta map[string]any
+		var antigravityUIMeta map[string]any
 		if supportsUI {
 			uiMeta = mcputil.ResolveToolUIMetadata(pMgr, tool)
+			antigravityUIMeta = mcputil.ResolveAntigravityUIMetadata(tool)
 		}
-		toolManifest := generateToolManifest(toolName, tool.GetDescription(), tool.GetAuthRequired(), params, tool.GetAnnotations(src), urlParams, uiMeta)
+		toolManifest := generateToolManifest(toolName, tool.GetDescription(), tool.GetAuthRequired(), params, tool.GetAnnotations(src), urlParams, uiMeta, antigravityUIMeta)
 		mcpManifest = append(mcpManifest, toolManifest)
 	}
 	return ListToolsResult{Tools: mcpManifest}, nil

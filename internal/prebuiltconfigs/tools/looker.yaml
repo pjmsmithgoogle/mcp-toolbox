@@ -1003,6 +1003,9 @@ ui:
   visibility:
   - model
   - app
+  entrypoints:
+  - type: aux_pane
+    title: Looker Visualization
 description: |
   This tool executes a query against a LookML model or fetches a saved query by ID/slug and returns an interactive UI visualization response adhering to the MCP Apps specification.
 
@@ -1035,6 +1038,9 @@ ui:
   visibility:
   - model
   - app
+  entrypoints:
+  - type: aux_pane
+    title: Looker Dashboard
 description: |
   This tool retrieves a Looker dashboard definition by ID and returns an interactive dashboard UI response adhering to the MCP Apps specification, allowing dashboard tiles to load and execute queries asynchronously.
 

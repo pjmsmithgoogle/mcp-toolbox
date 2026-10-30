@@ -327,3 +327,63 @@ func TestResolveToolUIMetadata(t *testing.T) {
 		})
 	}
 }
+
+func TestResolveAntigravityUIMetadata(t *testing.T) {
+	tests := []struct {
+		name       string
+		tool       tools.Tool
+		wantNil    bool
+		wantCount  int
+		wantType   string
+		wantTitle  string
+	}{
+		{
+			name:    "tool without UI metadata",
+			tool:    testutils.NewMockTool("plain-tool", "", "", nil, false, false),
+			wantNil: true,
+		},
+		{
+			name:    "tool with UI metadata but no entrypoints",
+			tool:    testutils.NewMockToolWithUI("tool-res-name", "", "", nil, false, false, "res-by-name"),
+			wantNil: true,
+		},
+		{
+			name: "tool with aux_pane entrypoint",
+			tool: testutils.NewMockToolWithEntrypoints("tool-with-entrypoint", "desc", "", "res-by-name", []tools.ToolEntrypoint{
+				{Type: "aux_pane", Title: "Looker Dashboard"},
+			}),
+			wantNil:   false,
+			wantCount: 1,
+			wantType:  "aux_pane",
+			wantTitle: "Looker Dashboard",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got := ResolveAntigravityUIMetadata(tc.tool)
+			if tc.wantNil {
+				if got != nil {
+					t.Errorf("ResolveAntigravityUIMetadata() = %v, want nil", got)
+				}
+				return
+			}
+			if got == nil {
+				t.Fatalf("ResolveAntigravityUIMetadata() returned nil, want entrypoints")
+			}
+			rawEntrypoints, ok := got["entrypoints"].([]map[string]any)
+			if !ok {
+				t.Fatalf("expected []map[string]any for entrypoints, got %T", got["entrypoints"])
+			}
+			if len(rawEntrypoints) != tc.wantCount {
+				t.Fatalf("expected %d entrypoints, got %d", tc.wantCount, len(rawEntrypoints))
+			}
+			if rawEntrypoints[0]["type"] != tc.wantType {
+				t.Errorf("expected type %q, got %q", tc.wantType, rawEntrypoints[0]["type"])
+			}
+			if rawEntrypoints[0]["title"] != tc.wantTitle {
+				t.Errorf("expected title %q, got %q", tc.wantTitle, rawEntrypoints[0]["title"])
+			}
+		})
+	}
+}

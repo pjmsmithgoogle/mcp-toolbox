@@ -631,13 +631,14 @@ func ResolveVerifySSL(ctx context.Context, apiSettings *rtl.ApiSettings, compone
 	return verifySSL
 }
 
-// EnsureDefaultToolUIMetadata populates default Resource and Visibility
-// ([model, app]) on a tool's UI metadata config.
-func EnsureDefaultToolUIMetadata(ui **tools.ToolUIMetadata, defaultResourceName string) {
+// EnsureDefaultToolUIMetadata populates default Resource, Visibility
+// ([model, app]), and optional Entrypoints on a tool's UI metadata config.
+func EnsureDefaultToolUIMetadata(ui **tools.ToolUIMetadata, defaultResourceName string, defaultEntrypoints ...tools.ToolEntrypoint) {
 	if *ui == nil {
 		*ui = &tools.ToolUIMetadata{
-			Resource:   defaultResourceName,
-			Visibility: []tools.ToolVisibility{tools.VisibilityModel, tools.VisibilityApp},
+			Resource:    defaultResourceName,
+			Visibility:  []tools.ToolVisibility{tools.VisibilityModel, tools.VisibilityApp},
+			Entrypoints: defaultEntrypoints,
 		}
 		return
 	}
@@ -646,6 +647,9 @@ func EnsureDefaultToolUIMetadata(ui **tools.ToolUIMetadata, defaultResourceName 
 	}
 	if len((*ui).Visibility) == 0 {
 		(*ui).Visibility = []tools.ToolVisibility{tools.VisibilityModel, tools.VisibilityApp}
+	}
+	if len((*ui).Entrypoints) == 0 && len(defaultEntrypoints) > 0 {
+		(*ui).Entrypoints = defaultEntrypoints
 	}
 }
 

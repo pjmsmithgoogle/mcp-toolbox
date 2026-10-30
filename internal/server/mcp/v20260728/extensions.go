@@ -35,9 +35,10 @@ const SkillsExtensionURI = "io.modelcontextprotocol/skills"
 
 // SupportedExtensions lists all MCP extension URIs supported by Toolbox by default.
 var SupportedExtensions = map[string]any{
-	ToolboxExtensionURI: map[string]any{},
-	UIExtensionURI:      map[string]any{},
-	SkillsExtensionURI:  map[string]any{},
+	ToolboxExtensionURI:              map[string]any{},
+	UIExtensionURI:                   map[string]any{},
+	mcputil.AntigravityUIExtensionURI: map[string]any{},
+	SkillsExtensionURI:               map[string]any{},
 }
 
 // ServerExtensions is the map of extension URIs enabled on this server.
